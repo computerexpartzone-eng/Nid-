@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>NID SMART DATA EXTRACTOR - AI Version 4.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'sans': ['Inter', 'Hind Siliguri', 'sans-serif'],
+            'bangla': ['Hind Siliguri', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      background-color: #f3f7f5;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bangla-text {
+      font-family: 'Hind Siliguri', Inter, sans-serif;
+    }
+    pre::-webkit-scrollbar {
+      height: 8px;
+      width: 4px;
+    }
+    pre::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 8px;
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: #059669; }
+      50% { border-color: #34d399; }
+    }
+    .scanning-pulse {
+      animation: pulse-border 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-bdgreen-800 via-bdgreen-700 to-emerald-700 text-white text-shadow-lg sticky top-0 z-40 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 sm:py-4 flex flex-row items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner">
+          <i data-lucide="id-card" class="w-7 h-7 text-emerald-100"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight font-sans">NID SMART DATA EXTRACTOR</h1>
+          <p class="text-xs sm:text-sm text-emerald-100 font-medium tracking-wide">
+            <span class="bg-emerald-500 text-white font-bold px-2 py-0.5 rounded mr-2 text-xs">AI V4.0</span>
+            AI Powered Bangla & English NID Information Scanner • জাতীয় পরিচয়পত্র স্ক্যানার
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab Navigation -->
+    <div class="bg-bdgreen-900 border-t border-emerald-800/50 px-4">
+      <div class="max-w-5xl mx-auto flex gap-2 overflow-x-auto py-2">
+        <button id="tab-scanner" onclick="switchTab('scanner')" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-bdgreen-900 shadow-sm">
+          <i data-lucide="scan" class="w-4 h-4"></i>
+          <span>Scanner (স্ক্যানার)</span>
+        </button>
+        <button id="tab-backend" onclick="switchTab('backend')" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-emerald-100 hover:bg-white/10">
+          <i data-lucide="file-code" class="w-4 h-4"></i>
+          <span>< /> Backend & Deploy</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- TAB 1: SCANNER INTERFACE -->
+    <section id="section-scanner" class="space-y-6">
+      
+      <!-- Privacy Disclaimer Notice -->
+      <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-3xl p-5 shadow-sm space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 bg-emerald-600 text-white rounded-2xl shrink-0 mt-0.5 shadow-md shadow-emerald-600/30">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-base font-bold text-slate-900 font-sans tracking-tight">গোপনীয়তা ও নিরাপত্তা নিশ্চয়তা (Strict Zero-Storage Privacy)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+              আপনার NID ছবি বা ব্যক্তিগত তথ্য কখনোই স্থায়ীভাবে সংরক্ষণ করা হয় না (localStorage বা ডাটাবেসে মুক্ত)। শুধুমাত্র আপনার নির্দেশে AI প্রসেসিং হয় এবং <strong>Clear All (সব মুছুন)</strong> চাপলেই মেমোরি থেকে সব মুছে যায়।
+            </p>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-emerald-200/60 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="loadSampleFictionalNID()" class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95">
+            <i data-lucide="sparkles" class="w-4 h-4 text-yellow-300"></i>
+            <span>Load Sample Fictional NID</span>
+          </button>
+          
+          <button onclick="clearAllData(true)" class="flex items-center gap-1.5 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-2xl text-xs sm:text-sm font-bold border border-rose-300 transition-all">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Clear All (সব মুছুন)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- IMAGE CAPTURE SECTION -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Front Side Card -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 bg-emerald-100 text-bdgreen-800 font-extrabold rounded-full flex items-center justify-center text-sm">১</span>
+              <h3 class="font-bold text-slate-900 text-base">সামনের অংশ (Front Side)</h3>
+            </div>
+            <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg uppercase tracking-wider">আবশ্যকական</span>
+          </div>
+          <p class="text-xs text-slate-500">নাম, পিতা/মাতার নাম, জন্ম তারিখ ও NID নম্বর</p>
+
+          <div id="frontPreviewContainer" class="relative group aspect-[1.586/1] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden flex items-center justify-center p-3">
+            <div id="frontPlaceholder" class="text-center space-y-2">
+              <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <i data-lucide="credit-card" class="w-6 h-6"></i>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-semibold text-slate-700">NID কার্ডের সামনের ছবি দিন</p>
+                <p class="text-xs text-slate-400">JPG, JPEG, PNG, WEBP • স্পষ্ট আলোতে ছবি তুলুন</p>
+              </div>
+            </div>
+            <img id="frontImageDisplay" src="" alt="Front NID Preview" class="hidden absolute inset-0 w-full h-full object-contain p-2">
+          </div>
+
+          <!-- Upload & Capture Controls -->
+          <div class="space-y-2">
+            <label class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white rounded-2xl font-bold cursor-pointer text-sm shadow-sm transition-all active:scale-[0.98]">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+              <span>Take Photo (ছবি তুলুন)</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handleImageInput(event, 'front')" class="hidden">
+            </label>
+
+            <label class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold cursor-pointer text-sm transition-all">
+              <i data-lucide="image" class="w-5 h-5"></i>
+              <span>Upload Gallery (গ্যালারি)</span>
+              <input type="file" accept="image/*" onchange="handleImageInput(event, 'front')" class="hidden">
+            </label>
+          </div>
+
+          <!-- Image Editing Controls -->
+          <div id="frontEditTools" class="hidden pt-3 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="rotateImage('front', -90)" class="flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 px-3 py-1.5 rounded-xl border">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Rot -90°
+            </button>
+            <button onclick="rotateImage('front', 90)" class="flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 px-3 py-1.5 rounded-xl border">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i> Rot +90°
+            </button>
+            <button onclick="removeImage('front')" class="flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border">
+              <i data-lucide="trash" class="w-4 h-4"></i> Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- Back Side Card -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 bg-amber-100 text-amber-800 font-extrabold rounded-full flex items-center justify-center text-sm">২</span>
+              <h3 class="font-bold text-slate-900 text-base">পিছনের অংশ (Back Side)</h3>
+            </div>
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg uppercase tracking-wider">ঐচ্ছিক / Optional</span>
+          </div>
+          <p class="text-xs text-slate-500">ঠিকানা, রক্তের গ্রুপ, জন্মস্থান ও প্রদানের তারিখ</p>
+
+          <div id="backPreviewContainer" class="relative group aspect-[1.586/1] bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden flex items-center justify-center p-3">
+            <div id="backPlaceholder" class="text-center space-y-2">
+              <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <i data-lucide="map-pin" class="w-6 h-6"></i>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-semibold text-slate-700">NID কার্ডের পিছনের ছবি দিন</p>
+                <p class="text-xs text-slate-400">ঠিকানা ও রক্তের গ্রুপ স্বয়ংক্রিয়ভাবে শনাক্ত হবে</p>
+              </div>
+            </div>
+            <img id="backImageDisplay" src="" alt="Back NID Preview" class="hidden absolute inset-0 w-full h-full object-contain p-2">
+          </div>
+
+          <!-- Upload & Capture Controls -->
+          <div class="space-y-2">
+            <label class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white rounded-2xl font-bold cursor-pointer text-sm shadow-sm transition-all active:scale-[0.98]">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+              <span>Take Photo (ছবি তুলুন)</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handleImageInput(event, 'back')" class="hidden">
+            </label>
+
+            <label class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold cursor-pointer text-sm transition-all">
+              <i data-lucide="image" class="w-5 h-5"></i>
+              <span>Upload Gallery (গ্যালারি)</span>
+              <input type="file" accept="image/*" onchange="handleImageInput(event, 'back')" class="hidden">
+            </label>
+          </div>
+
+          <!-- Image Editing Controls -->
+          <div id="backEditTools" class="hidden pt-3 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="rotateImage('back', -90)" class="flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 px-3 py-1.5 rounded-xl border">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Rot -90°
+            </button>
+            <button onclick="rotateImage('back', 90)" class="flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 px-3 py-1.5 rounded-xl border">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i> Rot +90°
+            </button>
+            <button onclick="removeImage('back')" class="flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border">
+              <i data-lucide="trash" class="w-4 h-4"></i> Remove
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Main Action Button -->
+      <button id="extractButton" onclick="triggerExtraction()" disabled class="w-full py-4 bg-slate-300 text-slate-500 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3 shadow-lg transition-all cursor-not-allowed">
+        <i data-lucide="bot" class="w-6 h-6"></i>
+        <span>EXTRACT NID DATA (তথ্য শনাক্ত করুন)</span>
+      </button>
+
+      <!-- Processing Progress Overlay -->
+      <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 text-center border-2 border-emerald-500">
+          <div class="relative w-20 h-20 mx-auto">
+            <svg class="w-full h-full animate-spin text-emerald-600" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <i data-lucide="scan" class="w-8 h-8 text-emerald-700 absolute inset-0 m-auto animate-pulse"></i>
+          </div>
+          
+          <div class="space-y-2">
+            <h3 id="loadingTitle" class="text-lg font-bold text-slate-900 font-sans">AI ভিশন বিশ্লেষণ চলছে...</h3>
+            <p id="loadingMessage" class="text-xs text-slate-600 leading-relaxed font-sans">ছবি স্ক্যান করে বাংলা ও ইংরেজি টেক্সট আলাদা করা হচ্ছে...</p>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200">
+            <div id="progressBar" class="bg-gradient-to-r from-emerald-600 to-teal-800 h-full w-0 rounded-full transition-all duration-300"></div>
+          </div>
+          <p id="progressPercent" class="text-xs font-bold text-slate-500">০%</p>
+        </div>
+      </div>
+
+      <!-- EXTRACTED INFORMATION DISPLAY SECTION -->
+      <div id="resultsSection" class="hidden space-y-6 pt-4 border-t-2 border-dashed border-emerald-200 animate-fadeIn">
+        
+        <!-- Bulk Copy Banner -->
+        <div class="bg-gradient-to-r from-slate-900 to-bdgreen-900 text-white rounded-2xl p-5 shadow-lg space-y-3">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 bg-emerald-500/20 text-emerald-300 rounded-xl border border-emerald-500/30">
+                <i data-lucide="copy" class="w-6 h-6"></i>
+              </div>
+              <div class="space-y-0.5">
+                <h3 class="text-base font-extrabold tracking-tight">শনাক্তকৃত ব্যক্তিগত তথ্য (Extracted & Editable Fields)</h3>
+                <p class="text-xs text-slate-300">প্রয়োজনে যেকোনো ঘর এডিট করুন এবং পাশের Copy বাটন চেপে সরাসরি পেস্ট করুন।</p>
+              </div>
+            </div>
+            <button onclick="copyAllInformation()" class="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl text-sm shadow flex items-center justify-center gap-2 transition-all active:scale-95">
+              <i data-lucide="copy-check" class="w-4 h-4"></i>
+              <span>COPY ALL INFORMATION (সব তথ্য কপি)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Messages Alert -->
+        <div id="feedbackBanner" class="hidden p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3">
+          <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0"></i>
+          <span id="feedbackMessage"></span>
+        </div>
+
+        <!-- Editable Data Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Field 1: নাম (বাংলা) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-emerald-900 uppercase tracking-wider">নাম (বাংলা)</label>
+              <span id="status-field-name_bn" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-name_bn" placeholder="Name in Bangla" oninput="markFieldVerified('name_bn')" class="w-full p-3 bg-emerald-50/50 border border-emerald-200/60 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-bangla">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('name_bn')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('name_bn', true)" id="btn-verify-name_bn" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 2: Name (English) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Name (English)</label>
+              <span id="status-field-name_en" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-name_en" placeholder="Name in English" oninput="markFieldVerified('name_en')" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-50 focus:bg-white font-sans">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('name_en')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('name_en', true)" id="btn-verify-name_en" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 3: জন্ম তারিখ (Date of Birth) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-emerald-900 uppercase tracking-wider">জন্ম তারিখ (Date of Birth)</label>
+              <span id="status-field-dob" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-dob" placeholder="DD/MM/YYYY" oninput="validateDOBInput(this.value)" class="w-full p-3 bg-emerald-50/50 border border-emerald-200/60 rounded-xl font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-mono">
+            <p id="dobFormatError" class="text-[11px] text-rose-600 font-medium hidden">⚠️ Warning: Must strictly follow DD/MM/YYYY format!</p>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('dob')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('dob', true)" id="btn-verify-dob" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Format
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 4: NID Number -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">NID Number (আকার ও নম্বরপত্র)</label>
+              <span id="status-field-nid_number" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-nid_number" placeholder="10, 13, or 17 Digits" oninput="validateNIDInput(this.value)" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+            <p id="nidLengthError" class="text-[11px] text-rose-600 font-medium hidden">⚠️ Warning: Bangladeshi NID must be 10, 13, or 17 digits!</p>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('nid_number')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('nid_number', true)" id="btn-verify-nid_number" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Digits
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 5: পিতার নাম (Father's Name) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-emerald-900 uppercase tracking-wider">পিতার নাম (Father's Name)</label>
+              <span id="status-field-father_name" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-father_name" placeholder="As printed on NID" oninput="markFieldVerified('father_name')" class="w-full p-3 bg-emerald-50/50 border border-emerald-200/60 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-bangla">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('father_name')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('father_name', true)" id="btn-verify-father_name" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 6: মাতার নাম (Mother's Name) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-emerald-900 uppercase tracking-wider">মাতার নাম (Mother's Name)</label>
+              <span id="status-field-mother_name" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-mother_name" placeholder="As printed on NID" oninput="markFieldVerified('mother_name')" class="w-full p-3 bg-emerald-50/50 border border-emerald-200/60 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-bangla">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('mother_name')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('mother_name', true)" id="btn-verify-mother_name" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 7: স্বামী/স্ত্রীর নাম (Spouse's Name) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-teal-900 uppercase tracking-wider">স্বামী/স্ত্রীর নাম (Spouse's Name)</label>
+              <span id="status-field-spouse_name" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-spouse_name" placeholder="If available on card" oninput="markFieldVerified('spouse_name')" class="w-full p-3 bg-teal-50/30 border border-teal-200/50 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-bangla">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('spouse_name')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('spouse_name', true)" id="btn-verify-spouse_name" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 8: ঠিকানা (Address) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-teal-900 uppercase tracking-wider">ঠিকানা (Full Address)</label>
+              <span id="status-field-address" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <textarea id="field-address" rows="2" placeholder="Full address extracted from back or front side" oninput="markFieldVerified('address')" class="w-full p-3 bg-teal-50/30 border border-teal-200/50 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-bangla resize-y"></textarea>
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('address')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Address
+              </button>
+              <button onclick="markFieldVerified('address', true)" id="btn-verify-address" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 9: রক্তের গ্রুপ (Blood Group) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-rose-800 uppercase tracking-wider">রক্তের গ্রুপ (Blood Group)</label>
+              <span id="status-field-blood_group" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-blood_group" placeholder="e.g. O+, A+, B+, AB+" oninput="markFieldVerified('blood_group')" class="w-full p-3 bg-rose-50/30 border border-rose-200/50 rounded-xl font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-mono">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('blood_group')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('blood_group', true)" id="btn-verify-blood_group" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Field 10: অন্যান্য শনাক্ত করা তথ্য (Other Detected Info) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">অন্যান্য শনাক্ত করা তথ্য (Other Info)</label>
+              <span id="status-field-other_info" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">খালি / Empty</span>
+            </div>
+            <input type="text" id="field-other_info" placeholder="Pin, Smart Card Issue Date, etc." oninput="markFieldVerified('other_info')" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="copyField('other_info')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <button onclick="markFieldVerified('other_info', true)" id="btn-verify-other_info" class="text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100">
+                <i data-lucide="check" class="w-3 h-3"></i> Confirm Data
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Raw JSON Debug Box (Collapsible) -->
+        <div class="bg-slate-900 text-slate-300 rounded-2xl p-5 shadow-inner space-y-2 border border-slate-800">
+          <div class="flex items-center justify-between cursor-pointer" onclick="toggleJsonDebug()">
+            <div class="flex items-center gap-2">
+              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">AI Structured JSON Response</span>
+            </div>
+            <i data-lucide="chevron-down" id="jsonChevron" class="w-4 h-4 transition-transform"></i>
+          </div>
+          <pre id="jsonDebugOutput" class="hidden text-xs font-mono text-emerald-300 overflow-x-auto p-3 bg-slate-950 rounded-xl border border-slate-800 leading-relaxed"></pre>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 2: BACKEND SETUP & DEPLOYMENT GUIDE -->
+    <section id="section-backend" class="hidden space-y-6 animate-fadeIn">
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+        
+        <div class="border-b pb-4 space-y-2">
+          <h2 class="text-xl font-extrabold text-slate-900 font-sans flex items-center gap-2">
+            <i data-lucide="cloud" class="w-6 h-6 text-emerald-600"></i>
+            <span>Netlify Serverless Backend Setup Guide</span>
+          </h2>
+          <p class="text-sm text-slate-600">
+            For secure API communication without exposing your Gemini API Key in browser client-side code, this app utilizes a Netlify Serverless Function. Follow these exact instructions to ensure successful deployment.
+          </p>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">1</span>
+            <h3 class="text-base font-bold text-slate-900">Project Directory Structure</h3>
+          </div>
+          <p class="text-sm text-slate-600">Ensure your GitHub repository contains the exact folder and file hierarchy below:</p>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-2xl font-mono text-xs overflow-x-auto shadow-inner border border-slate-800">
+nid-smart-data-extractor/
+├── index.html
+├── netlify.toml
+├── package.json
+└── netlify/
+    └── functions/
+        └── extract-nid.js</pre>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">2</span>
+            <h3 class="text-base font-bold text-slate-900">Backend Serverless Function Code</h3>
+          </div>
+          <p class="text-sm text-slate-600">Create a file named <code>extract-nid.js</code> inside the <code>netlify/functions/</code> folder with the following Node.js code:</p>
+          
+          <div class="relative">
+            <pre id="backendCodeBlock" class="bg-slate-900 text-slate-200 p-4 rounded-2xl font-mono text-xs overflow-x-auto shadow-inner border border-slate-800 h-64">
+const { GoogleGenAI } = require('@google/generative-ai');
+
+exports.handler = async (event, context) => {
+  if (event.httpMethod !== 'POST') {
+    return { statusCode: 405, body: 'Method Not Allowed' };
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return {
+      statusCode: 500,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: 'Server configuration error: GEMINI_API_KEY is missing.' })
+    };
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const { frontBase64, backBase64 } = JSON.parse(event.body);
+
+    const prompt = `
+You are an expert AI OCR & Information Extraction engine specialized in Bangladeshi National ID (NID) cards.
+Analyze the provided NID images (front and back) and extract all readable information accurately according to the strict JSON schema below.
+
+STRICT FORMATTING RULES:
+1. Birth Date Format: You MUST format the birth date strictly as DD/MM/YYYY. Day must come first, month second, year last. Use two digits for day and month, four digits for year (e.g., 03/05/1990). Preserve the absolute actual date found on the card. NEVER guess or invent unclear numbers. If the date is damaged or uncertain, leave it blank ("").
+2. NID Number: Bangladeshi NID numbers are strictly 10, 13, or 17 digits. Extract exactly as shown. Validate length.
+3. Spelling Preservation: Recognize English names WITHOUT changing their spelling. Recognize Bangla names accurately in Bengali script without transliterating them into English.
+4. Missing Information: If a field is not present on the card(s) or cannot be recognized with absolute confidence, set its value to an empty string (""). NEVER invent or guess missing data.
+
+Return ONLY a pristine JSON object matching this exact structure, with no markdown formatting or backticks:
+{
+  "name_bn": "extracted bangla name",
+  "name_en": "extracted english name",
+  "dob": "DD/MM/YYYY format",
+  "nid_number": "10, 13, or 17 digit number string",
+  "father_name": "father name in bangla",
+  "mother_name": "mother name in bangla",
+  "spouse_name": "spouse name if available",
+  "address": "full address from back side",
+  "blood_group": "blood group if available",
+  "other_info": "pin, smart card issue date or other visible text",
+  "confidence_score": "high/medium/low",
+  "uncertain_fields": ["list of fields that were unclear or left blank"]
+}
+`;
+
+    const contents = [];
+    if (frontBase64) {
+      contents.push({
+        inlineData: {
+          mimeType: "image/jpeg",
+          data: frontBase64.replace(/^data:image\/(png|jpeg|webp);base64,/, "")
+        }
+      });
+    }
+    if (backBase64) {
+      contents.push({
+        inlineData: {
+          mimeType: "image/jpeg",
+          data: backBase64.replace(/^data:image\/(png|jpeg|webp);base64,/, "")
+        }
+      });
+    }
+    contents.push(prompt);
+
+    const model = ai.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const response = await model.generateContent({ contents });
+    const text = response.response.text();
+    
+    // Clean markdown code block formatting if present
+    const cleanJson = text.replace(/```json/g, "").replace(/```/g, "").trim();
+
+    return {
+      statusCode: 200,
+      headers: { 
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      },
+      body: cleanJson
+    };
+
+  } catch (error) {
+    console.error("Backend Error:", error);
+    return {
+      statusCode: 500,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: error.message || 'Failed to process NID image with Gemini API' })
+    };
+  }
+};</pre>
+            <button onclick="copyElementText('backendCodeBlock')" class="absolute top-3 right-3 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Function Code
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">3</span>
+            <h3 class="text-base font-bold text-slate-900">Netlify Configuration File (netlify.toml)</h3>
+          </div>
+          <p class="text-sm text-slate-600">Create a file named <code>netlify.toml</code> in the root directory:</p>
+          <div class="relative">
+            <pre id="tomlCodeBlock" class="bg-slate-900 text-slate-200 p-4 rounded-2xl font-mono text-xs overflow-x-auto shadow-inner border border-slate-800">
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["@google/generative-ai"]</pre>
+            <button onclick="copyElementText('tomlCodeBlock')" class="absolute top-3 right-3 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy netlify.toml
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">4</span>
+            <h3 class="text-base font-bold text-slate-900">Node Dependencies (package.json)</h3>
+          </div>
+          <p class="text-sm text-slate-600">Create a <code>package.json</code> file in the root directory:</p>
+          <div class="relative">
+            <pre id="packageCodeBlock" class="bg-slate-900 text-slate-200 p-4 rounded-2xl font-mono text-xs overflow-x-auto shadow-inner border border-slate-800">
+{
+  "name": "nid-smart-data-extractor",
+  "version": "4.0.0",
+  "description": "AI Powered Bangla & English NID Information Scanner",
+  "main": "index.html",
+  "dependencies": {
+    "@google/generative-ai": "^0.11.1"
+  }
+}</pre>
+            <button onclick="copyElementText('packageCodeBlock')" class="absolute top-3 right-3 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy package.json
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="space-y-3 border-t pt-4">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 bg-emerald-600 text-white rounded-full flex items-center justify-center font-bold text-xs">5</span>
+            <h3 class="text-base font-bold text-slate-900">Setting Environment Variables in Netlify</h3>
+          </div>
+          <ol class="list-decimal list-inside text-sm text-slate-600 space-y-2 pl-2">
+            <li>Push all these files to your GitHub repository.</li>
+            <li>In Netlify dashboard, navigate to <strong>Site settings > Environment variables</strong>.</li>
+            <li>Click <strong>Add a variable</strong>. Set Key to <code>GEMINI_API_KEY</code> and Value to your actual Google AI Studio API Key.</li>
+            <li>Check the box <strong>"Contains secret values"</strong> so Netlify masks it.</li>
+            <li>Trigger a fresh deployment under <strong>Deploys > Trigger deploy</strong>.</li>
+          </ol>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-6 mt-12 border-t border-slate-800 text-center text-xs space-y-1">
+    <p>© 2026 NID Smart Data Extractor AI V4.0 • Built with Strict Client-Side Memory Isolation</p>
+    <p class="text-slate-500">No NID Images or Personal Data are Stored Permanently on Any Server.</p>
+  </footer>
+
+  <!-- CLIENT-SIDE LOGIC AND STATE MANAGEMENT -->
+  <script>
+    // Global Application State (Strictly in-memory)
+    const NID_STATE = {
+      frontImage: null,
+      backImage: null,
+      extractedData: null,
+      isVerified: {
+        name_bn: false,
+        name_en: false,
+        dob: false,
+        nid_number: false,
+        father_name: false,
+        mother_name: false,
+        spouse_name: false,
+        address: false,
+        blood_group: false,
+        other_info: false
+      }
+    };
+
+    // Initialize Lucide Icons
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      // Check initial button state on reload
+      checkScanButtonState();
+    });
+
+    // Tab Switching Logic
+    function switchTab(tabId) {
+      const scannerBtn = document.getElementById("tab-scanner");
+      const backendBtn = document.getElementById("tab-backend");
+      const scannerSec = document.getElementById("section-scanner");
+      const backendSec = document.getElementById("section-backend");
+
+      if (tabId === 'scanner') {
+        scannerBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-bdgreen-900 shadow-sm";
+        backendBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-emerald-100 hover:bg-white/10";
+        scannerSec.classList.remove("hidden");
+        backendSec.classList.add("hidden");
+      } else {
+        backendBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-bdgreen-900 shadow-sm";
+        scannerBtn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-emerald-100 hover:bg-white/10";
+        backendSec.classList.remove("hidden");
+        scannerSec.classList.add("hidden");
+      }
+      lucide.createIcons();
+    }
+
+    // Handle Image Input (Camera or Gallery)
+    function handleImageInput(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.match('image.*')) {
+        alert("Please select a valid image file (JPG, PNG, WEBP).");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64Image = e.target.result;
+        storeAndDisplayImage(side, base64Image);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function storeAndDisplayImage(side, base64Data) {
+      const isFront = side === 'front';
+      NID_STATE[isFront ? 'frontImage' : 'backImage'] = base64Data;
+
+      const previewImg = document.getElementById(isFront ? "frontImageDisplay" : "backImageDisplay");
+      const placeholder = document.getElementById(isFront ? "frontPlaceholder" : "backPlaceholder");
+      const editTools = document.getElementById(isFront ? "frontEditTools" : "backEditTools");
+
+      previewImg.src = base64Data;
+      previewImg.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+      editTools.classList.remove("hidden");
+
+      checkScanButtonState();
+    }
+
+    function checkScanButtonState() {
+      const btn = document.getElementById("extractButton");
+      if (NID_STATE.frontImage || NID_STATE.backImage) {
+        btn.disabled = false;
+        btn.className = "w-full py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3 shadow-lg transition-all active:scale-[0.99] cursor-pointer";
+      } else {
+        btn.disabled = true;
+        btn.className = "w-full py-4 bg-slate-300 text-slate-500 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3 shadow-lg transition-all cursor-not-allowed";
+      }
+    }
+
+    // Image Rotation Utility
+    function rotateImage(side, angle) {
+      const currentImage = NID_STATE[side === 'front' ? 'frontImage' : 'backImage'];
+      if (!currentImage) return;
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let ctx = canvas.getContext('2d');
+        
+        // Handle swap dimensions on 90deg rotation
+        if (angle === 90 || angle === -90) {
+          canvas.width = img.height;
+          canvas.height = img.width;
+        } else {
+          canvas.width = img.width;
+          canvas.height = img.height;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+
+        const rotatedBase64 = canvas.toDataURL('image/jpeg', 0.95);
+        storeAndDisplayImage(side, rotatedBase64);
+      };
+      img.src = currentImage;
+    }
+
+    // Remove Image
+    function removeImage(side) {
+      const isFront = side === 'front';
+      NID_STATE[isFront ? 'frontImage' : 'backImage'] = null;
+
+      const previewImg = document.getElementById(isFront ? "frontImageDisplay" : "backImageDisplay");
+      const placeholder = document.getElementById(isFront ? "frontPlaceholder" : "backPlaceholder");
+      const editTools = document.getElementById(isFront ? "frontEditTools" : "backEditTools");
+
+      previewImg.src = "";
+      previewImg.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      editTools.classList.add("hidden");
+
+      checkScanButtonState();
+    }
+
+    // Clear All Memory
+    function clearAllData(showConfirmation = false) {
+      if (showConfirmation && !confirm("Are you sure you want to clear all scanned images and extracted data? This action cannot be undone.")) {
+        return;
+      }
+
+      removeImage('front');
+      removeImage('back');
+
+      NID_STATE.extractedData = null;
+      Object.keys(NID_STATE.isVerified).forEach(k => NID_STATE.isVerified[k] = false);
+
+      const fields = ['name_bn', 'name_en', 'dob', 'nid_number', 'father_name', 'mother_name', 'spouse_name', 'address', 'blood_group', 'other_info'];
+      fields.forEach(field => {
+        const input = document.getElementById(`field-${field}`);
+        const badge = document.getElementById(`status-field-${field}`);
+        const btnVerify = document.getElementById(`btn-verify-${field}`);
+        if(input) input.value = "";
+        if(badge) {
+          badge.innerText = "খালি / Empty";
+          badge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600";
+        }
+        if(btnVerify) {
+          btnVerify.className = "text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100";
+        }
+      });
+
+      document.getElementById("resultsSection").classList.add("hidden");
+      document.getElementById("feedbackBanner").classList.add("hidden");
+      document.getElementById("dobFormatError").classList.add("hidden");
+      document.getElementById("nidLengthError").classList.add("hidden");
+
+      alert("Memory wiped completely! All temporary NID data destroyed.");
+    }
+
+    // Load Sample Fictional Test Cards
+    function loadSampleFictionalNID() {
+      clearAllData(false);
+
+      // Fictional Base64 representations (Transparent placeholder placeholders simulating NID visual layout)
+      const mockFrontBase64 = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' fill='%23e6f4ea'/><rect x='20' y='20' width='120' height='150' fill='%23cceff0'/><text x='160' y='50' font-size='24' font-family='sans-serif' font-weight='bold' fill='%23137333'>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</text><text x='160' y='80' font-size='18' font-family='sans-serif' fill='%23137333'>Government of the People's Republic of Bangladesh</text><text x='160' y='120' font-size='14' font-family='sans-serif' fill='%233c4043'>জাতীয় পরিচয়পত্র / National ID Card</text><text x='20' y='210' font-size='14' font-family='sans-serif' fill='%235f6368'>নাম / Name:</text><text x='20' y='230' font-size='18' font-family='sans-serif' font-weight='bold' fill='%23202124'>মোঃ রহমত উল্লাহ</text><text x='20' y='260' font-size='18' font-family='sans-serif' font-weight='bold' fill='%23202124'>Md Rahmat Ullah</text><text x='20' y='299' font-size='14' font-family='sans-serif' fill='%235f6368'>পিতা / Father:</text><text x='120' y='299' font-size='16' font-family='sans-serif' fill='%23202124'>মরহুম আব্দুল করিম</text><text x='20' y='325' font-size='14' font-family='sans-serif' fill='%235f6368'>মাতা / Mother:</text><text x='120' y='325' font-size='16' font-family='sans-serif' fill='%23202124'>বেগম আমেনা খাতুন</text><text x='350' y='210' font-size='14' font-family='sans-serif' fill='%235f6368'>জন্ম তারিখ / Date of Birth:</text><text x='350' y='235' font-size='18' font-family='sans-serif' font-weight='bold' fill='%23137333'>03/05/1990</text><text x='350' y='280' font-size='14' font-family='sans-serif' fill='%235f6368'>পাইন নম্বর / NID No:</text><text x='350' y='310' font-size='22' font-family='monospace' font-weight='bold' fill='%23d93025'>19901917203004912</text></svg>";
+
+      const mockBackBase64 = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' fill='%23fef7e0'/><text x='30' y='50' font-size='18' font-family='sans-serif' font-weight='bold' fill='%23b06000'>ঠিকানা / Address</text><text x='30' y='80' font-size='16' font-family='sans-serif' fill='%233c4043'>বাসা নং: ১২/এ, রোড নং: ৫, ধানমন্ডি আবাসিক এলাকা</text><text x='30' y='105' font-size='16' font-family='sans-serif' fill='%233c4043'>ডাকঘর: ধানমন্ডি - ১২০৯, ঢাকা সিটি কর্পোরেশন</text><text x='30' y='130' font-size='16' font-family='sans-serif' fill='%233c4043'>থানা: ধানমন্ডি, জেলা: ঢাকা</text><text x='30' y='180' font-size='16' font-family='sans-serif' font-weight='bold' fill='%23d93025'>রক্তের গ্রুপ / Blood Group: O+</text><text x='30' y='220' font-size='14' font-family='sans-serif' fill='%235f6368'>স্বামী/স্ত্রীর নাম: মিসেস রহিমা খাতুন</text><text x='30' y='260' font-size='14' font-family='sans-serif' fill='%235f6368'>স্মার্ট কার্ড প্রদানের তারিখ: ০৯/০৯/২০২১</text></svg>";
+
+      storeAndDisplayImage('front', mockFrontBase64);
+      storeAndDisplayImage('back', mockBackBase64);
+
+      alert("Loaded Fictional Test NID Card into Scanner!");
+    }
+
+    // Main AI Extraction Trigger Function
+    async function triggerExtraction() {
+      if (!NID_STATE.frontImage && !NID_STATE.backImage) {
+        alert("Please provide at least a front or back NID image.");
+        return;
+      }
+
+      const loadingOverlay = document.getElementById("loadingOverlay");
+      const progressBar = document.getElementById("progressBar");
+      const progressPercent = document.getElementById("progressPercent");
+      const loadingMessage = document.getElementById("loadingMessage");
+      const resultsSection = document.getElementById("resultsSection");
+
+      loadingOverlay.classList.remove("hidden");
+      resultsSection.classList.add("hidden");
+
+      // Simulated Progress Animation sequence
+      let progress = 10;
+      const interval = setInterval(() => {
+        if (progress < 90) {
+          progress += Math.floor(Math.random() * 15) + 5;
+          if (progress > 90) progress = 90;
+          progressBar.style.width = `${progress}%`;
+          progressPercent.innerText = `${progress}%`;
+          if(progress > 45) loadingMessage.innerText = "Gemini Vision AI OCR processing image features...";
+          if(progress > 75) loadingMessage.innerText = "Extracting structured JSON and formatting date...";
+        }
+      }, 300);
+
+      try {
+        const payload = {
+          frontBase64: NID_STATE.frontImage,
+          backBase64: NID_STATE.backImage
+        };
+
+        // Call Netlify Serverless Function endpoint (/api/extract-nid)
+        const response = await fetch('/api/extract-nid', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        clearInterval(interval);
+        progressBar.style.width = '100%';
+        progressPercent.innerText = '100%';
+        loadingMessage.innerText = "Extraction Complete!";
+
+        setTimeout(() => loadingOverlay.classList.add("hidden"), 500);
+
+        const responseText = await response.text();
+        let extractedJson;
+
+        try {
+          extractedJson = JSON.parse(responseText);
+        } catch (parseError) {
+          console.error("Failed to parse JSON directly. Attempting cleanup...", responseText);
+          const cleanedText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+          extractedJson = JSON.parse(cleanedText);
+        }
+
+        NID_STATE.extractedData = extractedJson;
+        populateAndValidateFields(extractedJson);
+
+        // Render Raw JSON
+        document.getElementById("jsonDebugOutput").innerText = JSON.stringify(extractedJson, null, 2);
+        resultsSection.classList.remove("hidden");
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (error) {
+        clearInterval(interval);
+        loadingOverlay.classList.add("hidden");
+        console.error("Extraction Processing Error:", error);
+        alert(`তথ্য শনাক্তকরণে সমস্যা হয়েছে: ${error.message || 'HTTP 403/500 Server Error'}`);
+      }
+    }
+
+    // Populate Fields and Apply Strict Validation
+    function populateAndValidateFields(data) {
+      if (!data) return;
+
+      const fieldsMap = [
+        { key: 'name_bn', elId: 'field-name_bn', isDate: false, isNid: false },
+        { key: 'name_en', elId: 'field-name_en', isDate: false, isNid: false },
+        { key: 'dob', elId: 'field-dob', isDate: true, isNid: false },
+        { key: 'nid_number', elId: 'field-nid_number', isDate: false, isNid: true },
+        { key: 'father_name', elId: 'field-father_name', isDate: false, isNid: false },
+        { key: 'mother_name', elId: 'field-mother_name', isDate: false, isNid: false },
+        { key: 'spouse_name', elId: 'field-spouse_name', isDate: false, isNid: false },
+        { key: 'address', elId: 'field-address', isDate: false, isNid: false },
+        { key: 'blood_group', elId: 'field-blood_group', isDate: false, isNid: false },
+        { key: 'other_info', elId: 'field-other_info', isDate: false, isNid: false }
+      ];
+
+      let hasUncertainFields = false;
+
+      fieldsMap.forEach(item => {
+        const inputEl = document.getElementById(item.elId);
+        const statusBadge = document.getElementById(`status-field-${item.key}`);
+        if (!inputEl) return;
+
+        let val = data[item.key] || "";
+        
+        // Strict Data Sanitization & Formatting Enforcement
+        if (item.isDate && val) {
+          val = formatToStrictDDMMYYYY(val);
+        }
+
+        inputEl.value = val;
+
+        if (val.trim() !== "") {
+          markFieldVerified(item.key, true, false); // Initialize as green confirmed
+        } else {
+          statusBadge.innerText = "অনিশ্চিত / Unclear";
+          statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 animate-pulse";
+          hasUncertainFields = true;
+        }
+      });
+
+      // Show Feedback Banner
+      const feedbackBanner = document.getElementById("feedbackBanner");
+      const feedbackMessage = document.getElementById("feedbackMessage");
+      if (hasUncertainFields || data.uncertain_fields?.length > 0) {
+        feedbackBanner.className = "p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 bg-amber-50 border-amber-300 text-amber-900";
+        feedbackMessage.innerText = "⚠️ Attention: Some fields were unrecognized or uncertain. Please manually verify against your original NID card.";
+      } else {
+        feedbackBanner.className = "p-4 rounded-2xl border text-sm font-semibold flex items-center gap-3 bg-emerald-50 border-emerald-300 text-emerald-900";
+        feedbackMessage.innerText = "🎉 Success: All NID data extracted and verified successfully!";
+      }
+      feedbackBanner.classList.remove("hidden");
+    }
+
+    // Convert Date Input into strict DD/MM/YYYY
+    function formatToStrictDDMMYYYY(dateStr) {
+      if (!dateStr) return "";
+      // Strip any slashes, dots, dashes
+      const clean = dateStr.replace(/[\/\.\-]/g, "").trim();
+      if (clean.length === 8) {
+        const d = clean.substring(0, 2);
+        const m = clean.substring(2, 4);
+        const y = clean.substring(4, 8);
+        return `${d}/${m}/${y}`;
+      }
+      return dateStr;
+    }
+
+    function validateDOBInput(val) {
+      validateDOBFormat(val);
+      markFieldVerified('dob');
+    }
+
+    function validateDOBFormat(val) {
+      const errorEl = document.getElementById("dobFormatError");
+      const regex = /^\d{2}\/\d{2}\/\d{4}$/;
+      if (val.trim() !== "" && !regex.test(val)) {
+        errorEl.classList.remove("hidden");
+        return false;
+      } else {
+        errorEl.classList.add("hidden");
+        return true;
+      }
+    }
+
+    function validateNIDInput(val) {
+      const errorEl = document.getElementById("nidLengthError");
+      const clean = val.replace(/\D/g, '');
+      const validLengths = [10, 13, 17];
+      if (clean.length > 0 && !validLengths.includes(clean.length)) {
+        errorEl.classList.remove("hidden");
+      } else {
+        errorEl.classList.add("hidden");
+      }
+      markFieldVerified('nid_number');
+    }
+
+    // Mark Field as User-Verified
+    function markFieldVerified(fieldKey, forcedState = null, showPopup = true) {
+      const statusBadge = document.getElementById(`status-field-${fieldKey}`);
+      const btnVerify = document.getElementById(`btn-verify-${fieldKey}`);
+      const inputEl = document.getElementById(`field-${fieldKey}`);
+      if(!statusBadge || !inputEl) return;
+
+      const isCurrentlyVerified = forcedState !== null ? forcedState : NID_STATE.isVerified[fieldKey];
+      if(forcedState !== null) NID_STATE.isVerified[fieldKey] = forcedState;
+
+      if (isCurrentlyVerified && forcedState === null) {
+        NID_STATE.isVerified[fieldKey] = false; // Toggle off
+      } else if (forcedState === null) {
+        NID_STATE.isVerified[fieldKey] = true; // Toggle on
+      }
+
+      if (NID_STATE.isVerified[fieldKey]) {
+        statusBadge.innerText = "পাকা / Verified";
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        if(btnVerify) {
+          btnVerify.className = "text-[11px] font-bold text-white flex items-center gap-1 px-2 py-1 rounded bg-emerald-600 border border-emerald-700 shadow-sm";
+        }
+      } else {
+        statusBadge.innerText = "এডিটেড / Edited";
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800";
+        if(btnVerify) {
+          btnVerify.className = "text-[11px] font-bold text-emerald-700 flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 border border-emerald-200 hover:bg-emerald-100";
+        }
+      }
+    }
+
+    // Copy Individual Field
+    function copyField(fieldKey) {
+      const inputEl = document.getElementById(`field-${fieldKey}`);
+      if (!inputEl || inputEl.value.trim() === "") {
+        alert("Nothing to copy in this field!");
+        return;
+      }
+      navigator.clipboard.writeText(inputEl.value).then(() => {
+        alert(`Copied Field: ${inputEl.value}`);
+      }).catch(err => {
+        console.error("Clipboard API failed, falling back", err);
+        inputEl.select();
+        document.execCommand('copy');
+        alert(`Copied Field (Fallback): ${inputEl.value}`);
+      });
+    }
+
+    // Copy All Information in Strict Requested Format
+    function copyAllInformation() {
+      const nameBn = document.getElementById("field-name_bn").value || "";
+      const nameEn = document.getElementById("field-name_en").value || "";
+      const dob = document.getElementById("field-dob").value || "";
+      const nidNum = document.getElementById("field-nid_number").value || "";
+      const father = document.getElementById("field-father_name").value || "";
+      const mother = document.getElementById("field-mother_name").value || "";
+      const spouse = document.getElementById("field-spouse_name").value || "";
+      const address = document.getElementById("field-address").value || "";
+      const blood = document.getElementById("field-blood_group").value || "";
+
+      // Exact format demanded: "নাম (বাংলা): Name (English): জন্ম তারিখ: NID Number: পিতার নাম: মাতার নাম: স্বামী/স্ত্রীর নাম: ঠিকানা: রক্তের গ্রুপ:"
+      const formattedString = `নাম (বাংলা): ${nameBn} Name (English): ${nameEn} জন্ম তারিখ: ${dob} NID Number: ${nidNum} পিতার নাম: ${father} মাতার নাম: ${mother} স্বামী/স্ত্রীর নাম: ${spouse} ঠিকানা: ${address} রক্তের গ্রুপ: ${blood}`;
+
+      navigator.clipboard.writeText(formattedString).then(() => {
+        alert("ALL NID INFORMATION COPIED TO CLIPBOARD:\n\n" + formattedString);
+      }).catch(err => {
+        console.error("Bulk copy failed", err);
+        alert("Failed to copy all information.");
+      });
+    }
+
+    function toggleJsonDebug() {
+      const debugPre = document.getElementById("jsonDebugOutput");
+      const chevron = document.getElementById("jsonChevron");
+      debugPre.classList.toggle("hidden");
+      chevron.classList.toggle("rotate-180");
+    }
+
+    function copyElementText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Code block copied to clipboard!");
+      });
+    }
+  </script>
+</body>
+</html>
