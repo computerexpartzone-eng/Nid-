@@ -1,0 +1,9 @@
+{
+  "name": "nid-smart-data-extractor",
+  "version": "4.0.0",
+  "description": "AI Powered Bangla & English NID Information Scanner",
+  "main": "index.html",
+  "dependencies": {
+    "@google/generative-ai": "^0.11.1"
+  }
+}
